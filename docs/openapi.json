@@ -23,7 +23,7 @@
       "get": {
         "tags": ["Catálogos"],
         "summary": "Catalog",
-        "description": "Traz um catálogo com imagens do iSA. Não retorna preço e produtos sem estoque",
+        "description": "Traz um catálogo com imagens do iSA. Não retorna preço nem produtos sem estoque.",
         "operationId": "catalog_catalog_get",
         "parameters": [
           {
@@ -89,7 +89,11 @@
         "responses": {
           "200": {
             "description": "Successful Response",
-            "content": { "application/json": { "schema": {} } }
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CatalogResponse" }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1921,6 +1925,7 @@
       "get": {
         "tags": ["Admin CRUD"],
         "summary": "List Vendedores",
+        "description": "`celular`: o TELEFONE cadastrado aqui (tabela vendedores), normalizado com 55.",
         "operationId": "list_vendedores_admin_vendedores_get",
         "responses": {
           "200": {
@@ -1975,6 +1980,7 @@
       "put": {
         "tags": ["Admin CRUD"],
         "summary": "Update Vendedor",
+        "description": "Atualiza ou cria (upsert). Ao criar, o NOME vem do corpo ou do PCUSUARI.\n\nTELEFONE é gravado só com dígitos e DDI 55; `\"\"` limpa o campo.",
         "operationId": "update_vendedor_admin_vendedores__codusur__put",
         "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
@@ -2497,6 +2503,133 @@
         "summary": "Gerar Boleto Banrisul Get",
         "description": "Gera e retorna o PDF de um boleto Banrisul a partir da linha digitável via GET (Requer login).",
         "operationId": "gerar_boleto_banrisul_get_boleto_banrisul_get",
+        "security": [
+          { "OAuth2PasswordBearer": [] },
+          { "PortalOAuth2PasswordBearer": [] }
+        ],
+        "parameters": [
+          {
+            "name": "linha_digitavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "description": "Linha digitável do boleto",
+              "title": "Linha Digitavel"
+            },
+            "description": "Linha digitável do boleto"
+          },
+          {
+            "name": "linhaDigitavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "description": "Linha digitável do boleto (camelCase)",
+              "title": "Linhadigitavel"
+            },
+            "description": "Linha digitável do boleto (camelCase)"
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/boleto/safra": {
+      "post": {
+        "tags": ["Cobrança - Boletos"],
+        "summary": "Gerar Boleto Safra Post",
+        "description": "Gera a 2ª via em PDF de um boleto Safra a partir da linha digitável via POST (Requer login).",
+        "operationId": "gerar_boleto_safra_post_boleto_safra_post",
+        "security": [
+          { "OAuth2PasswordBearer": [] },
+          { "PortalOAuth2PasswordBearer": [] }
+        ],
+        "parameters": [
+          {
+            "name": "linha_digitavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Linha Digitavel"
+            }
+          },
+          {
+            "name": "linhaDigitavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Linhadigitavel"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  { "$ref": "#/components/schemas/BoletoRequest" },
+                  { "type": "null" }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Cobrança - Boletos"],
+        "summary": "Gerar Boleto Safra Get",
+        "description": "Gera a 2ª via em PDF de um boleto Safra a partir da linha digitável via GET (Requer login).\n\nO PDF é montado pela própria API com os dados do título no WinThor.",
+        "operationId": "gerar_boleto_safra_get_boleto_safra_get",
         "security": [
           { "OAuth2PasswordBearer": [] },
           { "PortalOAuth2PasswordBearer": [] }
@@ -3352,6 +3485,70 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MetasDinamicasDiariasResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metas-dinamicas/curva": {
+      "get": {
+        "tags": ["Metas dinamicas"],
+        "summary": "Obter Curva Mensal",
+        "description": "Meta de cada dia do mes e acumulada, pela mesma regra de /diaria.\n\nmeta_dia = meta_mensal x percentual da semana x percentual do dia / 10000.\nEscopo: admin ve todos; manager, a equipe; user, so a si mesmo.",
+        "operationId": "obter_curva_mensal_metas_dinamicas_curva_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Ano"
+            }
+          },
+          {
+            "name": "mes",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Mes"
+            }
+          },
+          {
+            "name": "codusur",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Codusur"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CurvaMetaVendedor" },
+                  "title": "Response Obter Curva Mensal Metas Dinamicas Curva Get"
                 }
               }
             }
@@ -4338,10 +4535,1264 @@
           }
         }
       }
+    },
+    "/comissao/marcas": {
+      "get": {
+        "tags": ["Comissão"],
+        "summary": "List Marcas",
+        "operationId": "list_marcas_comissao_marcas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ComissaoMarcaResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Marcas Comissao Marcas Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      },
+      "post": {
+        "tags": ["Comissão"],
+        "summary": "Create Marca",
+        "operationId": "create_marca_comissao_marcas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ComissaoMarcaCreate" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoMarcaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/comissao/marcas/{codmarca}": {
+      "put": {
+        "tags": ["Comissão"],
+        "summary": "Update Marca",
+        "operationId": "update_marca_comissao_marcas__codmarca__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codmarca",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codmarca" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ComissaoMarcaUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoMarcaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Comissão"],
+        "summary": "Delete Marca",
+        "operationId": "delete_marca_comissao_marcas__codmarca__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codmarca",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codmarca" }
+          },
+          {
+            "name": "cascade",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Exclui também as metas da marca.",
+              "default": false,
+              "title": "Cascade"
+            },
+            "description": "Exclui também as metas da marca."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MensagemResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Marca com metas vinculadas (use cascade=true)."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/marcas/{codmarca}/imagem": {
+      "put": {
+        "tags": ["Comissão"],
+        "summary": "Upload Imagem Marca",
+        "description": "Envia (ou substitui) a logo da marca. multipart/form-data, campo `arquivo`.\n\nA imagem é reduzida para no máximo 400 px e gravada como PNG. Se a marca\nainda não estiver em `marcas`, o registro é criado.",
+        "operationId": "upload_imagem_marca_comissao_marcas__codmarca__imagem_put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codmarca",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codmarca" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_imagem_marca_comissao_marcas__codmarca__imagem_put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoMarcaResponse"
+                }
+              }
+            }
+          },
+          "404": { "description": "Marca não existe no WinThor." },
+          "413": { "description": "Imagem maior que 2 MB." },
+          "422": { "description": "Arquivo não é PNG, JPEG ou WEBP válido." }
+        }
+      },
+      "get": {
+        "tags": ["Comissão"],
+        "summary": "Get Imagem Marca",
+        "description": "Arquivo da logo. Aceita o token pelo header Authorization ou pelo cookie.",
+        "operationId": "get_imagem_marca_comissao_marcas__codmarca__imagem_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codmarca",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codmarca" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "image/png": {} }
+          },
+          "404": { "description": "Marca sem logo." },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Comissão"],
+        "summary": "Delete Imagem Marca",
+        "description": "Remove só a logo; o registro da marca continua.",
+        "operationId": "delete_imagem_marca_comissao_marcas__codmarca__imagem_delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codmarca",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codmarca" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MensagemResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/produtos": {
+      "get": {
+        "tags": ["Comissão"],
+        "summary": "List Produtos",
+        "description": "Produtos classificados P/M. Produtos sem estoque não aparecem.",
+        "operationId": "list_produtos_comissao_produtos_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "categoria_meta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "string", "pattern": "^[PM]$" },
+                { "type": "null" }
+              ],
+              "title": "Categoria Meta"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComissaoProdutoResponse"
+                  },
+                  "title": "Response List Produtos Comissao Produtos Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Comissão"],
+        "summary": "Create Produto",
+        "operationId": "create_produto_comissao_produtos_post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ComissaoProdutoCreate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoProdutoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/produtos/lote": {
+      "put": {
+        "tags": ["Comissão"],
+        "summary": "Lote Produtos",
+        "description": "Upsert por codprod; `categoria_meta: null` exclui. Atômico: com erro, nada é gravado (422).",
+        "operationId": "lote_produtos_comissao_produtos_lote_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/ComissaoProdutoLoteItem"
+                },
+                "type": "array",
+                "title": "Itens"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoteResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoteResponse" }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/comissao/produtos/{codprod}": {
+      "put": {
+        "tags": ["Comissão"],
+        "summary": "Update Produto",
+        "operationId": "update_produto_comissao_produtos__codprod__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codprod",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codprod" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ComissaoProdutoUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoProdutoResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Comissão"],
+        "summary": "Delete Produto",
+        "operationId": "delete_produto_comissao_produtos__codprod__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codprod",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codprod" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MensagemResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/metas-rca": {
+      "get": {
+        "tags": ["Comissão"],
+        "summary": "List Metas Rca",
+        "description": "Admin vê todas; manager, as da equipe; user, só a própria.",
+        "operationId": "list_metas_rca_comissao_metas_rca_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codsupervisor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Codsupervisor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComissaoMetaRCAResponse"
+                  },
+                  "title": "Response List Metas Rca Comissao Metas Rca Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Comissão"],
+        "summary": "Create Meta Rca",
+        "operationId": "create_meta_rca_comissao_metas_rca_post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ComissaoMetaRCACreate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoMetaRCAResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/metas-rca/lote": {
+      "put": {
+        "tags": ["Comissão"],
+        "summary": "Lote Metas Rca",
+        "description": "Upsert por codusur; `meta_cliente: null` exclui. Atômico: com erro, nada é gravado (422).",
+        "operationId": "lote_metas_rca_comissao_metas_rca_lote_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/ComissaoMetaRCALoteItem"
+                },
+                "type": "array",
+                "title": "Itens"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoteResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoteResponse" }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/comissao/metas-rca/{codusur}": {
+      "put": {
+        "tags": ["Comissão"],
+        "summary": "Update Meta Rca",
+        "operationId": "update_meta_rca_comissao_metas_rca__codusur__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codusur",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codusur" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ComissaoMetaRCAUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoMetaRCAResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Comissão"],
+        "summary": "Delete Meta Rca",
+        "operationId": "delete_meta_rca_comissao_metas_rca__codusur__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codusur",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codusur" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MensagemResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/metas-marca": {
+      "get": {
+        "tags": ["Comissão"],
+        "summary": "List Metas Marca",
+        "description": "Admin vê todas; manager, as da equipe; user, só as próprias.",
+        "operationId": "list_metas_marca_comissao_metas_marca_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codusur",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Codusur"
+            }
+          },
+          {
+            "name": "codmarca",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Codmarca"
+            }
+          },
+          {
+            "name": "codsupervisor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Codsupervisor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComissaoMetaMarcaResponse"
+                  },
+                  "title": "Response List Metas Marca Comissao Metas Marca Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Comissão"],
+        "summary": "Create Meta Marca",
+        "operationId": "create_meta_marca_comissao_metas_marca_post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComissaoMetaMarcaCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoMetaMarcaResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Já existe meta desta marca para este vendedor."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/metas-marca/lote": {
+      "put": {
+        "tags": ["Comissão"],
+        "summary": "Lote Metas Marca",
+        "description": "Upsert por (codusur, codmarca).\n\n- `valor_venda` e `meta_cliente` null → exclui a meta;\n- meta existente com só um campo null → mantém o valor atual desse campo;\n- meta nova exige os dois campos.\n\nAtômico: com qualquer erro nada é gravado e a resposta é 422 com `erros`.",
+        "operationId": "lote_metas_marca_comissao_metas_marca_lote_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/ComissaoMetaMarcaLoteItem"
+                },
+                "type": "array",
+                "title": "Itens"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoteResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoteResponse" }
+              }
+            }
+          }
+        },
+        "security": [{ "OAuth2PasswordBearer": [] }]
+      }
+    },
+    "/comissao/metas-marca/{meta_id}": {
+      "put": {
+        "tags": ["Comissão"],
+        "summary": "Update Meta Marca",
+        "operationId": "update_meta_marca_comissao_metas_marca__meta_id__put",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "meta_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Meta Id" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComissaoMetaMarcaUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoMetaMarcaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Comissão"],
+        "summary": "Delete Meta Marca",
+        "operationId": "delete_meta_marca_comissao_metas_marca__meta_id__delete",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "meta_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Meta Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MensagemResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/relatorio": {
+      "get": {
+        "tags": ["Comissão"],
+        "summary": "Relatorio Comissao Lote",
+        "description": "Relatório de todos os RCAs com meta (rca_metas ou metas), dentro do escopo do usuário.\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = pedidos do dia 1 ao último dia do mês\n(no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda efetiva (Regra 1):** itens de PCPEDI com `POSICAO` L, M, F ou B, sem\nbonificação, pedidos não cancelados da filial.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina** (campo `mina_liberada`): `mina_liberada` = faturamento ≥ 100% da meta E clientes ≥\n100% da meta (ambas cadastradas). Bloqueada → `marcas` vazia.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
+        "operationId": "relatorio_comissao_lote_comissao_relatorio_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "description": "Ano do relatório.",
+              "title": "Ano"
+            },
+            "description": "Ano do relatório."
+          },
+          {
+            "name": "mes",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 12,
+              "minimum": 1,
+              "description": "Mês do relatório (1–12).",
+              "title": "Mes"
+            },
+            "description": "Mês do relatório (1–12)."
+          },
+          {
+            "name": "codfilial",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 1, "title": "Codfilial" }
+          },
+          {
+            "name": "codsupervisor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Codsupervisor"
+            }
+          },
+          {
+            "name": "codusur",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "title": "Codusur"
+            }
+          },
+          {
+            "name": "incluir_produtos",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Inclui `produtos` em cada relatório.",
+              "default": false,
+              "title": "Incluir Produtos"
+            },
+            "description": "Inclui `produtos` em cada relatório."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ComissaoRelatorioResponse"
+                  },
+                  "title": "Response Relatorio Comissao Lote Comissao Relatorio Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/relatorio/{codusur}": {
+      "get": {
+        "tags": ["Comissão"],
+        "summary": "Relatorio Comissao",
+        "description": "Relatório de um vendedor (404 se fora do escopo).\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = pedidos do dia 1 ao último dia do mês\n(no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda efetiva (Regra 1):** itens de PCPEDI com `POSICAO` L, M, F ou B, sem\nbonificação, pedidos não cancelados da filial.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina** (campo `mina_liberada`): `mina_liberada` = faturamento ≥ 100% da meta E clientes ≥\n100% da meta (ambas cadastradas). Bloqueada → `marcas` vazia.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
+        "operationId": "relatorio_comissao_comissao_relatorio__codusur__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codusur",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codusur" }
+          },
+          {
+            "name": "ano",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "description": "Ano do relatório.",
+              "title": "Ano"
+            },
+            "description": "Ano do relatório."
+          },
+          {
+            "name": "mes",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 12,
+              "minimum": 1,
+              "description": "Mês do relatório (1–12).",
+              "title": "Mes"
+            },
+            "description": "Mês do relatório (1–12)."
+          },
+          {
+            "name": "codfilial",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 1, "title": "Codfilial" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComissaoRelatorioResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/relatorio/{codusur}/pdf": {
+      "get": {
+        "tags": ["Comissão"],
+        "summary": "Relatorio Comissao Pdf",
+        "description": "Mesmo conteúdo de /relatorio/{codusur}, em PDF.\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = pedidos do dia 1 ao último dia do mês\n(no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda efetiva (Regra 1):** itens de PCPEDI com `POSICAO` L, M, F ou B, sem\nbonificação, pedidos não cancelados da filial.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina** (campo `mina_liberada`): `mina_liberada` = faturamento ≥ 100% da meta E clientes ≥\n100% da meta (ambas cadastradas). Bloqueada → `marcas` vazia.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
+        "operationId": "relatorio_comissao_pdf_comissao_relatorio__codusur__pdf_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "codusur",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Codusur" }
+          },
+          {
+            "name": "ano",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2100,
+              "minimum": 2000,
+              "description": "Ano do relatório.",
+              "title": "Ano"
+            },
+            "description": "Ano do relatório."
+          },
+          {
+            "name": "mes",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 12,
+              "minimum": 1,
+              "description": "Mês do relatório (1–12).",
+              "title": "Mes"
+            },
+            "description": "Mês do relatório (1–12)."
+          },
+          {
+            "name": "codfilial",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "default": 1, "title": "Codfilial" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/pdf": {} }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/envios": {
+      "post": {
+        "tags": ["Comissão: envio pelo WhatsApp"],
+        "summary": "Enviar Relatorios",
+        "description": "Gera e envia, na hora, o PDF do mês para cada vendedor escolhido.\n\nFalhas por vendedor não derrubam o lote: ficam em `results[].errorCode`.\nResponde 200 se tudo foi enviado e 207 se algo falhou.",
+        "operationId": "enviar_relatorios_comissao_envios_post",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EnvioRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvioResponse" }
+              }
+            }
+          },
+          "207": {
+            "description": "Parte dos envios falhou.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvioResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "Sessão da COMARCA não conectada; nada foi enviado."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Comissão: envio pelo WhatsApp"],
+        "summary": "Listar Envios",
+        "description": "Histórico dos envios, mais recente primeiro (guardado por 12 meses).",
+        "operationId": "listar_envios_comissao_envios_get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Pagina"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "codusur",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "integer" }, { "type": "null" }],
+              "description": "Só envios que incluíram este vendedor.",
+              "title": "Codusur"
+            },
+            "description": "Só envios que incluíram este vendedor."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/EnvioResponse" },
+                  "title": "Response Listar Envios Comissao Envios Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/comissao/envios/{envio_id}": {
+      "get": {
+        "tags": ["Comissão: envio pelo WhatsApp"],
+        "summary": "Obter Envio",
+        "operationId": "obter_envio_comissao_envios__envio_id__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "envio_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "title": "Envio Id" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EnvioResponse" }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Body_upload_imagem_marca_comissao_marcas__codmarca__imagem_put": {
+        "properties": {
+          "arquivo": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Arquivo",
+            "description": "PNG, JPEG ou WEBP, até 2 MB."
+          }
+        },
+        "type": "object",
+        "required": ["arquivo"],
+        "title": "Body_upload_imagem_marca_comissao_marcas__codmarca__imagem_put"
+      },
       "BoletoRequest": {
         "properties": {
           "linhaDigitavel": {
@@ -4493,6 +5944,56 @@
           "totalSemTelefone": 0
         }
       },
+      "CatalogProduto": {
+        "properties": {
+          "CODPROD": { "type": "integer", "title": "Codprod" },
+          "DESCRICAO": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Descricao"
+          },
+          "EMBALAGEM": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Embalagem"
+          },
+          "UNIDADE": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Unidade"
+          },
+          "CATEGORIA": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Categoria"
+          },
+          "DEPARTAMENTO": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Departamento"
+          },
+          "MARCA": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Marca"
+          },
+          "CODMARCA": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Codmarca"
+          },
+          "IMAGEM": { "type": "string", "title": "Imagem" }
+        },
+        "type": "object",
+        "required": ["CODPROD", "IMAGEM"],
+        "title": "CatalogProduto"
+      },
+      "CatalogResponse": {
+        "properties": {
+          "total": { "type": "integer", "title": "Total" },
+          "produtos": {
+            "items": { "$ref": "#/components/schemas/CatalogProduto" },
+            "type": "array",
+            "title": "Produtos"
+          }
+        },
+        "type": "object",
+        "required": ["total", "produtos"],
+        "title": "CatalogResponse"
+      },
       "ClienteComPrestacoes": {
         "properties": {
           "CODCLI": { "type": "integer", "title": "Codcli" },
@@ -4538,6 +6039,10 @@
           "OBS": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Obs"
+          },
+          "PRAZO_PAGAMENTO": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Prazo Pagamento"
           },
           "prestacoes": {
             "items": { "$ref": "#/components/schemas/PrestacaoResponse" },
@@ -4615,6 +6120,10 @@
           "OBS": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Obs"
+          },
+          "PRAZO_PAGAMENTO": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Prazo Pagamento"
           },
           "data_ultima_compra": {
             "type": "string",
@@ -4695,6 +6204,10 @@
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Obs"
           },
+          "PRAZO_PAGAMENTO": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Prazo Pagamento"
+          },
           "status": {
             "type": "string",
             "enum": ["ativo", "inativo"],
@@ -4750,6 +6263,10 @@
           "OBS": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Obs"
+          },
+          "PRAZO_PAGAMENTO": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Prazo Pagamento"
           }
         },
         "type": "object",
@@ -4825,6 +6342,10 @@
           "endereco": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
             "title": "Endereco"
+          },
+          "prazo_pagamento": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Prazo Pagamento"
           },
           "telefone": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
@@ -4902,6 +6423,427 @@
         "required": ["QTCARTEIRA", "QTPOSITIVADOS", "QTINATIVOS"],
         "title": "CoberturaResponse"
       },
+      "ComissaoMarcaCreate": {
+        "properties": {
+          "codmarca": { "type": "integer", "title": "Codmarca" },
+          "imagem": {
+            "anyOf": [
+              { "type": "string", "maxLength": 100 },
+              { "type": "null" }
+            ],
+            "title": "Imagem"
+          }
+        },
+        "type": "object",
+        "required": ["codmarca"],
+        "title": "ComissaoMarcaCreate"
+      },
+      "ComissaoMarcaLinha": {
+        "properties": {
+          "codmarca": { "type": "integer", "title": "Codmarca" },
+          "marca": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Marca"
+          },
+          "imagem": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Imagem"
+          },
+          "faturamento": {
+            "$ref": "#/components/schemas/CumprimentoMeta",
+            "description": "Meta = metas.valor_venda (meta mensal); realizado = venda efetiva da marca no mês."
+          },
+          "clientes": {
+            "$ref": "#/components/schemas/CumprimentoMeta",
+            "description": "Meta = metas.meta_cliente; realizado = clientes distintos com, no mínimo, R$ 100,00 somados em venda efetiva da marca no mês (compras de vários dias acumulam)."
+          }
+        },
+        "type": "object",
+        "required": ["codmarca", "faturamento", "clientes"],
+        "title": "ComissaoMarcaLinha"
+      },
+      "ComissaoMarcaResponse": {
+        "properties": {
+          "codmarca": { "type": "integer", "title": "Codmarca" },
+          "imagem": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Imagem"
+          },
+          "marca": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Marca",
+            "description": "PCMARCA.MARCA"
+          },
+          "imagem_url": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Imagem Url",
+            "description": "Caminho da logo na API (com ?v= para invalidar cache); null sem logo."
+          }
+        },
+        "type": "object",
+        "required": ["codmarca"],
+        "title": "ComissaoMarcaResponse"
+      },
+      "ComissaoMarcaUpdate": {
+        "properties": {
+          "imagem": {
+            "anyOf": [
+              { "type": "string", "maxLength": 100 },
+              { "type": "null" }
+            ],
+            "title": "Imagem"
+          }
+        },
+        "type": "object",
+        "title": "ComissaoMarcaUpdate"
+      },
+      "ComissaoMetaMarcaCreate": {
+        "properties": {
+          "codmarca": { "type": "integer", "title": "Codmarca" },
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "valor_venda": {
+            "anyOf": [
+              { "type": "number", "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              }
+            ],
+            "title": "Valor Venda"
+          },
+          "meta_cliente": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Meta Cliente"
+          }
+        },
+        "type": "object",
+        "required": ["codmarca", "codusur", "valor_venda", "meta_cliente"],
+        "title": "ComissaoMetaMarcaCreate"
+      },
+      "ComissaoMetaMarcaLoteItem": {
+        "properties": {
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "codmarca": { "type": "integer", "title": "Codmarca" },
+          "valor_venda": {
+            "anyOf": [
+              { "type": "number", "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              { "type": "null" }
+            ],
+            "title": "Valor Venda"
+          },
+          "meta_cliente": {
+            "anyOf": [
+              { "type": "integer", "minimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Meta Cliente"
+          }
+        },
+        "type": "object",
+        "required": ["codusur", "codmarca"],
+        "title": "ComissaoMetaMarcaLoteItem"
+      },
+      "ComissaoMetaMarcaResponse": {
+        "properties": {
+          "id": { "type": "integer", "title": "Id" },
+          "codmarca": { "type": "integer", "title": "Codmarca" },
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "valor_venda": { "type": "number", "title": "Valor Venda" },
+          "meta_cliente": { "type": "integer", "title": "Meta Cliente" },
+          "nome": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nome",
+            "description": "PCUSUARI.NOME"
+          },
+          "marca": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Marca",
+            "description": "PCMARCA.MARCA"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "codmarca",
+          "codusur",
+          "valor_venda",
+          "meta_cliente"
+        ],
+        "title": "ComissaoMetaMarcaResponse"
+      },
+      "ComissaoMetaMarcaUpdate": {
+        "properties": {
+          "valor_venda": {
+            "anyOf": [
+              { "type": "number", "minimum": 0.0 },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,12}|(?=[\\d.]{1,15}0*$)\\d{0,12}\\.\\d{0,2}0*$)"
+              },
+              { "type": "null" }
+            ],
+            "title": "Valor Venda"
+          },
+          "meta_cliente": {
+            "anyOf": [
+              { "type": "integer", "minimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Meta Cliente"
+          }
+        },
+        "type": "object",
+        "title": "ComissaoMetaMarcaUpdate"
+      },
+      "ComissaoMetaRCACreate": {
+        "properties": {
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "meta_cliente": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Meta Cliente"
+          }
+        },
+        "type": "object",
+        "required": ["codusur", "meta_cliente"],
+        "title": "ComissaoMetaRCACreate"
+      },
+      "ComissaoMetaRCALoteItem": {
+        "properties": {
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "meta_cliente": {
+            "anyOf": [
+              { "type": "integer", "minimum": 0.0 },
+              { "type": "null" }
+            ],
+            "title": "Meta Cliente"
+          }
+        },
+        "type": "object",
+        "required": ["codusur"],
+        "title": "ComissaoMetaRCALoteItem"
+      },
+      "ComissaoMetaRCAResponse": {
+        "properties": {
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "meta_cliente": { "type": "integer", "title": "Meta Cliente" },
+          "nome": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nome",
+            "description": "PCUSUARI.NOME"
+          },
+          "codsupervisor": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Codsupervisor"
+          }
+        },
+        "type": "object",
+        "required": ["codusur", "meta_cliente"],
+        "title": "ComissaoMetaRCAResponse"
+      },
+      "ComissaoMetaRCAUpdate": {
+        "properties": {
+          "meta_cliente": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Meta Cliente"
+          }
+        },
+        "type": "object",
+        "required": ["meta_cliente"],
+        "title": "ComissaoMetaRCAUpdate"
+      },
+      "ComissaoProdutoCreate": {
+        "properties": {
+          "codprod": { "type": "integer", "title": "Codprod" },
+          "categoria_meta": {
+            "type": "string",
+            "enum": ["P", "M"],
+            "title": "Categoria Meta"
+          }
+        },
+        "type": "object",
+        "required": ["codprod", "categoria_meta"],
+        "title": "ComissaoProdutoCreate"
+      },
+      "ComissaoProdutoLinha": {
+        "properties": {
+          "codprod": { "type": "integer", "title": "Codprod" },
+          "descricao": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Descricao"
+          },
+          "codmarca": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Codmarca"
+          },
+          "categoria_meta": {
+            "anyOf": [
+              { "type": "string", "enum": ["P", "M"] },
+              { "type": "null" }
+            ],
+            "title": "Categoria Meta",
+            "description": "null = produto sem classificação (fora do cálculo do percentual)."
+          },
+          "vlvenda": { "type": "number", "title": "Vlvenda" }
+        },
+        "type": "object",
+        "required": ["codprod", "vlvenda"],
+        "title": "ComissaoProdutoLinha"
+      },
+      "ComissaoProdutoLoteItem": {
+        "properties": {
+          "codprod": { "type": "integer", "title": "Codprod" },
+          "categoria_meta": {
+            "anyOf": [
+              { "type": "string", "enum": ["P", "M"] },
+              { "type": "null" }
+            ],
+            "title": "Categoria Meta"
+          }
+        },
+        "type": "object",
+        "required": ["codprod"],
+        "title": "ComissaoProdutoLoteItem"
+      },
+      "ComissaoProdutoResponse": {
+        "properties": {
+          "codprod": { "type": "integer", "title": "Codprod" },
+          "categoria_meta": { "type": "string", "title": "Categoria Meta" },
+          "descricao": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Descricao"
+          },
+          "codmarca": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Codmarca"
+          },
+          "marca": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Marca"
+          },
+          "departamento": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Departamento"
+          },
+          "categoria": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Categoria"
+          }
+        },
+        "type": "object",
+        "required": ["codprod", "categoria_meta"],
+        "title": "ComissaoProdutoResponse"
+      },
+      "ComissaoProdutoUpdate": {
+        "properties": {
+          "categoria_meta": {
+            "type": "string",
+            "enum": ["P", "M"],
+            "title": "Categoria Meta"
+          }
+        },
+        "type": "object",
+        "required": ["categoria_meta"],
+        "title": "ComissaoProdutoUpdate"
+      },
+      "ComissaoRelatorioResponse": {
+        "properties": {
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "nome": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nome"
+          },
+          "ano": { "type": "integer", "title": "Ano" },
+          "mes": { "type": "integer", "title": "Mes" },
+          "periodo_inicio": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodo Inicio",
+            "description": "1º dia do mês."
+          },
+          "periodo_fim": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodo Fim",
+            "description": "Último dia do mês."
+          },
+          "codfilial": { "type": "integer", "title": "Codfilial" },
+          "faturamento": {
+            "$ref": "#/components/schemas/CumprimentoMeta",
+            "description": "Meta = soma de PCMETARCA.VLVENDAPREV do mês; realizado = venda efetiva do mês."
+          },
+          "venda_proteina": {
+            "type": "number",
+            "title": "Venda Proteina",
+            "description": "Venda efetiva de produtos categoria 'P'."
+          },
+          "venda_mix": {
+            "type": "number",
+            "title": "Venda Mix",
+            "description": "Venda efetiva de produtos categoria 'M'."
+          },
+          "venda_sem_categoria": {
+            "type": "number",
+            "title": "Venda Sem Categoria",
+            "description": "Venda efetiva de produtos sem classificação P/M."
+          },
+          "clientes": {
+            "$ref": "#/components/schemas/CumprimentoMeta",
+            "description": "Meta = rca_metas.meta_cliente; realizado = clientes distintos com alguma venda efetiva no mês (sem valor mínimo). Meta = rca_metas.meta_cliente (meta mensal)."
+          },
+          "percentual_comissao": {
+            "type": "number",
+            "title": "Percentual Comissao",
+            "description": "Em pontos percentuais (1.5 = 1,5%). (1.5 × venda_proteina + 3 × venda_mix) / (venda_proteina + venda_mix); 0 quando não há venda P nem M. Clientes e marcas não entram no cálculo."
+          },
+          "comissao_final": {
+            "type": "number",
+            "title": "Comissao Final",
+            "description": "faturamento.realizado × percentual_comissao / 100 (inclui a venda sem categoria)."
+          },
+          "mina_liberada": {
+            "type": "boolean",
+            "title": "Mina Liberada",
+            "description": "Mapa da Mina liberado: true quando faturamento.realizado ≥ faturamento.meta E clientes.realizado ≥ clientes.meta (ambas as metas cadastradas e > 0). Quando false, `marcas` (linhas do Mapa da Mina) vem vazia."
+          },
+          "marcas": {
+            "items": { "$ref": "#/components/schemas/ComissaoMarcaLinha" },
+            "type": "array",
+            "title": "Marcas"
+          },
+          "produtos": {
+            "items": { "$ref": "#/components/schemas/ComissaoProdutoLinha" },
+            "type": "array",
+            "title": "Produtos",
+            "description": "Venda efetiva por produto, maior valor primeiro; produtos sem estoque não aparecem. Vem vazia no lote, a menos que incluir_produtos=true."
+          }
+        },
+        "type": "object",
+        "required": [
+          "codusur",
+          "ano",
+          "mes",
+          "periodo_inicio",
+          "periodo_fim",
+          "codfilial",
+          "faturamento",
+          "venda_proteina",
+          "venda_mix",
+          "venda_sem_categoria",
+          "clientes",
+          "percentual_comissao",
+          "comissao_final",
+          "mina_liberada",
+          "marcas"
+        ],
+        "title": "ComissaoRelatorioResponse"
+      },
       "ContactForm": {
         "properties": {
           "nome": {
@@ -4940,6 +6882,52 @@
         ],
         "title": "ContactForm"
       },
+      "CumprimentoMeta": {
+        "properties": {
+          "meta": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Meta",
+            "description": "Meta do período; null quando não cadastrada."
+          },
+          "realizado": { "type": "number", "title": "Realizado" },
+          "percentual": {
+            "anyOf": [{ "type": "number" }, { "type": "null" }],
+            "title": "Percentual",
+            "description": "realizado / meta * 100, em pontos percentuais (0–100+, ex.: 103.5). null quando a meta é null ou 0."
+          }
+        },
+        "type": "object",
+        "required": ["realizado"],
+        "title": "CumprimentoMeta"
+      },
+      "CurvaMetaDia": {
+        "properties": {
+          "data": { "type": "string", "format": "date", "title": "Data" },
+          "meta_dia": { "type": "number", "title": "Meta Dia" },
+          "meta_acumulada": { "type": "number", "title": "Meta Acumulada" }
+        },
+        "type": "object",
+        "required": ["data", "meta_dia", "meta_acumulada"],
+        "title": "CurvaMetaDia"
+      },
+      "CurvaMetaVendedor": {
+        "properties": {
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "nome": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nome"
+          },
+          "meta_mensal": { "type": "number", "title": "Meta Mensal" },
+          "dias": {
+            "items": { "$ref": "#/components/schemas/CurvaMetaDia" },
+            "type": "array",
+            "title": "Dias"
+          }
+        },
+        "type": "object",
+        "required": ["codusur", "meta_mensal", "dias"],
+        "title": "CurvaMetaVendedor"
+      },
       "DashboardResponse": {
         "properties": {
           "resumo": { "$ref": "#/components/schemas/ResumoResponse" },
@@ -4960,6 +6948,125 @@
         "type": "object",
         "required": ["resumo", "marcas", "serie", "vendedores"],
         "title": "DashboardResponse"
+      },
+      "EnvioRequest": {
+        "properties": {
+          "ano": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 2000.0,
+            "title": "Ano"
+          },
+          "mes": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Mes"
+          },
+          "codfilial": {
+            "type": "integer",
+            "title": "Codfilial",
+            "default": 1
+          },
+          "codusurs": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Codusurs"
+          },
+          "legenda": {
+            "anyOf": [
+              { "type": "string", "maxLength": 1024 },
+              { "type": "null" }
+            ],
+            "title": "Legenda",
+            "description": "Aceita {nome}, {mes}, {faturamento}, {meta}, {percentual}, {clientes}, {comissao} e {mapa_da_mina}; variável desconhecida fica como está."
+          }
+        },
+        "type": "object",
+        "required": ["ano", "mes", "codusurs"],
+        "title": "EnvioRequest"
+      },
+      "EnvioResponse": {
+        "properties": {
+          "id": { "type": "integer", "title": "Id" },
+          "ano": { "type": "integer", "title": "Ano" },
+          "mes": { "type": "integer", "title": "Mes" },
+          "codfilial": { "type": "integer", "title": "Codfilial" },
+          "criado_em": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criado Em"
+          },
+          "criado_por": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Criado Por"
+          },
+          "legenda": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Legenda"
+          },
+          "requested": { "type": "integer", "title": "Requested" },
+          "sent": { "type": "integer", "title": "Sent" },
+          "failed": { "type": "integer", "title": "Failed" },
+          "results": {
+            "items": { "$ref": "#/components/schemas/EnvioResultado" },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ano",
+          "mes",
+          "codfilial",
+          "criado_em",
+          "requested",
+          "sent",
+          "failed",
+          "results"
+        ],
+        "title": "EnvioResponse"
+      },
+      "EnvioResultado": {
+        "properties": {
+          "codusur": { "type": "integer", "title": "Codusur" },
+          "nome": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nome"
+          },
+          "celular": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Celular"
+          },
+          "nomeArquivo": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Nomearquivo"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["sent", "failed"],
+            "title": "Status"
+          },
+          "providerMessageId": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Providermessageid"
+          },
+          "sentAt": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Sentat"
+          },
+          "errorCode": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Errorcode",
+            "description": "SEM_CELULAR, CELULAR_INVALIDO, VENDEDOR_NAO_ENCONTRADO, PDF_FALHOU, PDF_GRANDE_DEMAIS, WPP_TIMEOUT, WPP_INDISPONIVEL, WPP_HTTP_<status> ou o errorCode/code devolvido pelo serviço de WhatsApp."
+          }
+        },
+        "type": "object",
+        "required": ["codusur", "status"],
+        "title": "EnvioResultado"
       },
       "FuncionarioCreate": {
         "properties": {
@@ -5071,6 +7178,40 @@
         },
         "type": "object",
         "title": "ItemUltimaCompraResponse"
+      },
+      "LoteErro": {
+        "properties": {
+          "codusur": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Codusur"
+          },
+          "codmarca": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Codmarca"
+          },
+          "codprod": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Codprod"
+          },
+          "detail": { "type": "string", "title": "Detail" }
+        },
+        "type": "object",
+        "required": ["detail"],
+        "title": "LoteErro"
+      },
+      "LoteResponse": {
+        "properties": {
+          "gravados": { "type": "integer", "title": "Gravados" },
+          "excluidos": { "type": "integer", "title": "Excluidos" },
+          "erros": {
+            "items": { "$ref": "#/components/schemas/LoteErro" },
+            "type": "array",
+            "title": "Erros"
+          }
+        },
+        "type": "object",
+        "required": ["gravados", "excluidos", "erros"],
+        "title": "LoteResponse"
       },
       "MapaCidadeResponse": {
         "properties": {
@@ -5236,6 +7377,12 @@
         "type": "object",
         "required": ["CODUSUR", "VLVENDA", "QTCLI"],
         "title": "MatrizItem"
+      },
+      "MensagemResponse": {
+        "properties": { "message": { "type": "string", "title": "Message" } },
+        "type": "object",
+        "required": ["message"],
+        "title": "MensagemResponse"
       },
       "MessageResponse": {
         "properties": { "message": { "type": "string", "title": "Message" } },
@@ -5890,7 +8037,13 @@
           },
           "TELEFONE": {
             "anyOf": [{ "type": "string" }, { "type": "null" }],
-            "title": "Telefone"
+            "title": "Telefone",
+            "description": "Celular cadastrado na COMARCA (55 + DDD + número)."
+          },
+          "celular": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Celular",
+            "description": "Celular usado nos envios de WhatsApp: o TELEFONE acima, normalizado com DDI 55 (null se vazio)."
           }
         },
         "type": "object",

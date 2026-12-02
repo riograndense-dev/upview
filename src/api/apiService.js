@@ -153,6 +153,10 @@ export const getBoletoSicredi = (linhaDigitavel, options = {}) =>
 export const getBoletoBanrisul = (linhaDigitavel, options = {}) =>
     api.getBlob("/boleto/banrisul", { linha_digitavel: linhaDigitavel, download: true }, options);
 
+/** GET /boleto/safra — Gera o PDF de um boleto Safra pela linha digitável. */
+export const getBoletoSafra = (linhaDigitavel, options = {}) =>
+    api.getBlob("/boleto/safra", { linha_digitavel: linhaDigitavel, download: true }, options);
+
 // ── WhatsApp ─────────────────────────────────────────────────────────
 
 const WPP_PREFIX = "/wpp/api/v1";

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { AlertCircle, Download, LoaderCircle } from 'lucide-react';
 
-import { getBoletoBanrisul, getBoletoSicredi } from '../api/apiService';
+import { getBoletoBanrisul, getBoletoSafra, getBoletoSicredi } from '../api/apiService';
 
 const BANCOS_BOLETO = {
     '748': { nome: 'Sicredi', download: getBoletoSicredi },
     '041': { nome: 'Banrisul', download: getBoletoBanrisul },
+    '422': { nome: 'Safra', download: getBoletoSafra },
 };
 
 export const getBancoBoleto = (prestacao) => {
