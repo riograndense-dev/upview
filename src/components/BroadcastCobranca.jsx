@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 
 import * as apiService from '../api/apiService';
+import { analyzePhone } from '../utils/phone';
 
 const MAX_CLIENTES_ENVIO = 100;
 
@@ -61,46 +62,44 @@ function dateToIso(date) {
     return `${year}-${month}-${day}`;
 }
 
-function normalizePhone(value) {
-    const candidates = String(value || '')
-        .split(/[;,/|]/)
-        .map((part) => part.replace(/\D/g, ''));
-    return candidates.find((phone) => phone.length >= 10 && phone.length <= 15) || '';
-}
-
 function normalizeMoney(value) {
     return Number(String(value || '').replace(',', '.')) || 0;
 }
 
 function prepareBroadcastClients(data) {
     return (Array.isArray(data?.clientes) ? data.clientes : [])
-        .map((client) => ({
-            id: String(client.codcli),
-            codcli: client.codcli,
-            nome: client.nome || `Cliente ${client.codcli}`,
-            cnpj: client.cnpj || client.CGCENT || client.cgcent || '',
-            celular: normalizePhone(client.celular),
-            telefoneOriginal: client.telefoneOriginal || client.celular || '',
-            faturas: (Array.isArray(client.faturas) ? client.faturas : [])
-                .map((invoice, index) => {
-                    const date = invoice.dataVencimento?.slice(0, 10);
-                    const value = Number(Number(invoice.valor || 0).toFixed(2));
-                    const duplic = invoice.duplic ?? invoice.DUPLIC ?? null;
-                    const prest = invoice.prest ?? invoice.PREST ?? null;
-                    const codcob = invoice.codcob ?? invoice.CODCOB ?? null;
-
-                    return {
-                        id: `${client.codcli}:${duplic ?? index}:${prest ?? ''}:${date}:${value.toFixed(2)}`,
-                        dataVencimento: date,
-                        valor: value,
-                        duplic,
-                        prest,
-                        codcob,
-                    };
-                })
-                .filter((invoice) => invoice.dataVencimento && invoice.valor > 0)
-                .sort((a, b) => a.dataVencimento.localeCompare(b.dataVencimento)),
-        }))
+        .map((client) => {
+            const phone = analyzePhone(client.celular);
+            return {
+                id: String(client.codcli),
+                codcli: client.codcli,
+                nome: client.nome || `Cliente ${client.codcli}`,
+                cnpj: client.cnpj || client.CGCENT || client.cgcent || '',
+                celular: phone.phone,
+                phoneStatus: phone.status,
+                phoneIssue: phone.issue,
+                telefoneOriginal: client.telefoneOriginal || client.celular || '',
+                faturas: (Array.isArray(client.faturas) ? client.faturas : [])
+                    .map((invoice, index) => {
+                        const date = invoice.dataVencimento?.slice(0, 10);
+                        const value = Number(Number(invoice.valor || 0).toFixed(2));
+                        const duplic = invoice.duplic ?? invoice.DUPLIC ?? null;
+                        const prest = invoice.prest ?? invoice.PREST ?? null;
+                        const codcob = invoice.codcob ?? invoice.CODCOB ?? null;
+    
+                        return {
+                            id: `${client.codcli}:${duplic ?? index}:${prest ?? ''}:${date}:${value.toFixed(2)}`,
+                            dataVencimento: date,
+                            valor: value,
+                            duplic,
+                            prest,
+                            codcob,
+                        };
+                    })
+                    .filter((invoice) => invoice.dataVencimento && invoice.valor > 0)
+                    .sort((a, b) => a.dataVencimento.localeCompare(b.dataVencimento)),
+            };
+        })
         .filter((client) => client.codcli != null && client.faturas.length > 0)
         .sort((a, b) => a.faturas[0].dataVencimento.localeCompare(b.faturas[0].dataVencimento));
 }
@@ -121,7 +120,8 @@ export default function BroadcastCobranca() {
     const [search, setSearch] = useState('');
     const [dueDate, setDueDate] = useState('');
     const [minimumValue, setMinimumValue] = useState('');
-    const [onlyValidPhones, setOnlyValidPhones] = useState(false);
+    // all | valid (pode enviar) | issues (DDD/DDI ou formato a conferir)
+    const [phoneFilter, setPhoneFilter] = useState('all');
 
     const [session, setSession] = useState(null);
     const [qr, setQr] = useState(null);
@@ -234,10 +234,15 @@ export default function BroadcastCobranca() {
     ), [clients, dueDate, minimumValue]);
 
     const filteredClients = useMemo(() => clients.flatMap((client) => {
-        if (onlyValidPhones && !client.celular) return [];
+        if (phoneFilter === 'valid' && !client.celular) return [];
+        if (phoneFilter === 'issues' && client.phoneStatus === 'ok') return [];
         const activeInvoices = activeInvoicesByClient.get(client.id) || [];
         return activeInvoices.length ? [{ ...client, visibleInvoices: activeInvoices }] : [];
-    }), [activeInvoicesByClient, clients, onlyValidPhones]);
+    }), [activeInvoicesByClient, clients, phoneFilter]);
+
+    const phoneIssueCount = useMemo(() => clients.filter((client) =>
+        client.phoneStatus !== 'ok' && (activeInvoicesByClient.get(client.id) || []).length > 0,
+    ).length, [activeInvoicesByClient, clients]);
 
     const selectedClients = useMemo(() => clients.flatMap((client) => {
         const activeInvoices = activeInvoicesByClient.get(client.id) || [];
@@ -339,7 +344,7 @@ export default function BroadcastCobranca() {
         setSearch('');
         setDueDate('');
         setMinimumValue('');
-        setOnlyValidPhones(false);
+        setPhoneFilter('all');
         resetReview();
     }
 
@@ -394,7 +399,7 @@ export default function BroadcastCobranca() {
     }
 
     const connected = session?.status === 'connected' && session?.sendingEnabled;
-    const hasFilters = Boolean(search || dueDate || minimumValue || onlyValidPhones);
+    const hasFilters = Boolean(search || dueDate || minimumValue || phoneFilter !== 'all');
 
     return (
         <section className="space-y-6">
@@ -511,24 +516,47 @@ export default function BroadcastCobranca() {
                                 </button>
                             </div>
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-                                <button
-                                    type="button"
-                                    aria-pressed={onlyValidPhones}
-                                    onClick={() => setOnlyValidPhones((value) => !value)}
-                                    className={`inline-flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-sm font-bold transition-colors ${
-                                        onlyValidPhones
-                                            ? 'border-emerald-300 bg-emerald-100 text-emerald-800'
-                                            : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50'
-                                    }`}
-                                >
-                                    <Phone size={16} aria-hidden="true" />
-                                    Somente com telefone válido
-                                    <span className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${
-                                        onlyValidPhones ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'
-                                    }`}>
-                                        {onlyValidPhones ? 'Ativo' : 'Todos'}
-                                    </span>
-                                </button>
+                                <div className="flex flex-wrap gap-2">
+                                    <button
+                                        type="button"
+                                        aria-pressed={phoneFilter === 'valid'}
+                                        onClick={() => setPhoneFilter((value) => (value === 'valid' ? 'all' : 'valid'))}
+                                        className={`inline-flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-sm font-bold transition-colors ${
+                                            phoneFilter === 'valid'
+                                                ? 'border-emerald-300 bg-emerald-100 text-emerald-800'
+                                                : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50'
+                                        }`}
+                                    >
+                                        <Phone size={16} aria-hidden="true" />
+                                        Somente com telefone válido
+                                        <span className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${
+                                            phoneFilter === 'valid' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'
+                                        }`}>
+                                            {phoneFilter === 'valid' ? 'Ativo' : 'Todos'}
+                                        </span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-pressed={phoneFilter === 'issues'}
+                                        onClick={() => setPhoneFilter((value) => (value === 'issues' ? 'all' : 'issues'))}
+                                        title="DDD inexistente, DDI de fora do Brasil, celular sem o 9, telefone fixo ou sem telefone"
+                                        className={`inline-flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-sm font-bold transition-colors ${
+                                            phoneFilter === 'issues'
+                                                ? 'border-amber-300 bg-amber-100 text-amber-800'
+                                                : 'border-slate-200 bg-white text-slate-600 hover:border-amber-200 hover:bg-amber-50'
+                                        }`}
+                                    >
+                                        <AlertCircle size={16} aria-hidden="true" />
+                                        Telefone a revisar
+                                        <span className={`rounded-md px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${
+                                            phoneFilter === 'issues'
+                                                ? 'bg-amber-600 text-white'
+                                                : phoneIssueCount > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'
+                                        }`}>
+                                            {phoneIssueCount}
+                                        </span>
+                                    </button>
+                                </div>
                                 <p className="text-xs text-slate-500" aria-live="polite">
                                     {filteredClients.length} de {clients.length} cliente(s) · busca por cliente, telefone, duplicata, parcela, cobrança, data ou valor.
                                 </p>
@@ -542,7 +570,7 @@ export default function BroadcastCobranca() {
                             <SummaryCard icon={FileText} label="Prestações" value={invoiceCount} tone="violet" />
                             <SummaryCard icon={CircleDollarSign} label="Valor selecionado" value={formatCurrency(invoiceTotal)} tone="emerald" />
                             <SummaryCard icon={ReceiptText} label="Não selecionados" value={unselectedClients} />
-                            <SummaryCard icon={Phone} label="Sem telefone" value={invalidClients} warning={invalidClients > 0} />
+                            <SummaryCard icon={Phone} label="Telefone inválido" value={invalidClients} warning={invalidClients > 0} />
                         </div>
 
                         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/60">
@@ -612,10 +640,21 @@ export default function BroadcastCobranca() {
                                                     <h3 className="truncate font-black text-slate-900" title={client.nome}>{client.nome}</h3>
                                                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
                                                         <span className="font-semibold">Cliente #{client.codcli}</span>
-                                                        {client.celular ? (
-                                                            <span className="inline-flex items-center gap-1"><Phone size={12} /> {client.telefoneOriginal || client.celular}</span>
-                                                        ) : (
-                                                            <span className="font-bold text-amber-700">Telefone inválido</span>
+                                                        {client.telefoneOriginal && (
+                                                            <span className={`inline-flex items-center gap-1 ${client.celular ? '' : 'text-slate-400 line-through decoration-rose-300'}`}>
+                                                                <Phone size={12} /> {client.telefoneOriginal}
+                                                            </span>
+                                                        )}
+                                                        {client.phoneStatus === 'warning' && (
+                                                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                                                                <AlertCircle size={12} aria-hidden="true" /> {client.phoneIssue}
+                                                            </span>
+                                                        )}
+                                                        {!client.celular && (
+                                                            <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700">
+                                                                <XCircle size={12} aria-hidden="true" />
+                                                                {client.phoneStatus === 'empty' ? client.phoneIssue : `Telefone inválido · ${client.phoneIssue}`}
+                                                            </span>
                                                         )}
                                                     </div>
                                                 </div>
