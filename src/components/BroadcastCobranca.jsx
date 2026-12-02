@@ -104,9 +104,11 @@ function prepareBroadcastClients(data) {
         .sort((a, b) => a.faturas[0].dataVencimento.localeCompare(b.faturas[0].dataVencimento));
 }
 
-function invoicePassesFilters(invoice, dueDate, minimumValue) {
+function invoicePassesFilters(invoice, dueDate, minimumValue, billingCode) {
     if (dueDate && invoice.dataVencimento !== dueDate) return false;
     if (minimumValue && invoice.valor < normalizeMoney(minimumValue)) return false;
+    const code = billingCode.trim().toUpperCase();
+    if (code && String(invoice.codcob ?? '').trim().toUpperCase() !== code) return false;
     return true;
 }
 
@@ -120,6 +122,7 @@ export default function BroadcastCobranca() {
     const [search, setSearch] = useState('');
     const [dueDate, setDueDate] = useState('');
     const [minimumValue, setMinimumValue] = useState('');
+    const [billingCode, setBillingCode] = useState('');
     // all | valid (pode enviar) | issues (DDD/DDI ou formato a conferir)
     const [phoneFilter, setPhoneFilter] = useState('all');
 
@@ -157,6 +160,7 @@ export default function BroadcastCobranca() {
                         search: search.trim() || undefined,
                         venc: dueDate || undefined,
                         valormin: normalizeMoney(minimumValue) || undefined,
+                        codcob: billingCode.trim() || undefined,
                         pagina: 1,
                         limite: MAX_CLIENTES_ENVIO,
                     },
@@ -184,12 +188,12 @@ export default function BroadcastCobranca() {
             }
         }
 
-        const timer = setTimeout(loadBillingClients, search.trim() ? 300 : 0);
+        const timer = setTimeout(loadBillingClients, search.trim() || billingCode.trim() ? 300 : 0);
         return () => {
             controller.abort();
             clearTimeout(timer);
         };
-    }, [dueDate, filter, minimumValue, reloadKey, search]);
+    }, [billingCode, dueDate, filter, minimumValue, reloadKey, search]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -229,9 +233,9 @@ export default function BroadcastCobranca() {
     const activeInvoicesByClient = useMemo(() => new Map(
         clients.map((client) => [
             client.id,
-            client.faturas.filter((invoice) => invoicePassesFilters(invoice, dueDate, minimumValue)),
+            client.faturas.filter((invoice) => invoicePassesFilters(invoice, dueDate, minimumValue, billingCode)),
         ]),
-    ), [clients, dueDate, minimumValue]);
+    ), [billingCode, clients, dueDate, minimumValue]);
 
     const filteredClients = useMemo(() => clients.flatMap((client) => {
         if (phoneFilter === 'valid' && !client.celular) return [];
@@ -268,16 +272,17 @@ export default function BroadcastCobranca() {
         setSendResult(null);
     }
 
-    function applyInvoiceFilters(nextDueDate, nextMinimumValue) {
+    function applyInvoiceFilters(nextDueDate, nextMinimumValue, nextBillingCode) {
         setDueDate(nextDueDate);
         setMinimumValue(nextMinimumValue);
+        setBillingCode(nextBillingCode);
         resetReview();
 
         // Faturas removidas por um filtro também saem da seleção. Assim,
         // limpar o filtro depois não inclui silenciosamente cobranças antigas
         // nem permite ultrapassar o limite de 100 clientes do contrato.
         const allowedIds = new Set(clients.flatMap((client) => client.faturas
-            .filter((invoice) => invoicePassesFilters(invoice, nextDueDate, nextMinimumValue))
+            .filter((invoice) => invoicePassesFilters(invoice, nextDueDate, nextMinimumValue, nextBillingCode))
             .map((invoice) => invoice.id)));
         setSelectedInvoiceIds((current) => new Set(
             [...current].filter((id) => allowedIds.has(id)),
@@ -344,6 +349,7 @@ export default function BroadcastCobranca() {
         setSearch('');
         setDueDate('');
         setMinimumValue('');
+        setBillingCode('');
         setPhoneFilter('all');
         resetReview();
     }
@@ -399,7 +405,7 @@ export default function BroadcastCobranca() {
     }
 
     const connected = session?.status === 'connected' && session?.sendingEnabled;
-    const hasFilters = Boolean(search || dueDate || minimumValue || phoneFilter !== 'all');
+    const hasFilters = Boolean(search || dueDate || minimumValue || billingCode || phoneFilter !== 'all');
 
     return (
         <section className="space-y-6">
@@ -455,7 +461,7 @@ export default function BroadcastCobranca() {
                             <div className="mb-4 flex items-center gap-2 text-sm font-black text-slate-800">
                                 <SlidersHorizontal size={17} className="text-emerald-600" /> Refinar cobranças
                             </div>
-                            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_180px_180px_auto] xl:items-end">
+                            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_170px_150px_130px_auto] xl:items-end">
                                 <div className="block text-sm font-bold text-slate-700">
                                     <label htmlFor="broadcast-search">Cliente ou prestação</label>
                                     <div className="relative mt-2">
@@ -487,7 +493,7 @@ export default function BroadcastCobranca() {
                                     <input
                                         type="date"
                                         value={dueDate}
-                                        onChange={(event) => applyInvoiceFilters(event.target.value, minimumValue)}
+                                        onChange={(event) => applyInvoiceFilters(event.target.value, minimumValue, billingCode)}
                                         className="mt-2 block w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
                                     />
                                 </label>
@@ -500,9 +506,21 @@ export default function BroadcastCobranca() {
                                         step="0.01"
                                         inputMode="decimal"
                                         value={minimumValue}
-                                        onChange={(event) => applyInvoiceFilters(dueDate, event.target.value)}
+                                        onChange={(event) => applyInvoiceFilters(dueDate, event.target.value, billingCode)}
                                         placeholder="R$ 0,00"
                                         className="mt-2 block w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                                    />
+                                </label>
+
+                                <label className="block text-sm font-bold text-slate-700">
+                                    Cód. cobrança
+                                    <input
+                                        type="text"
+                                        value={billingCode}
+                                        maxLength={10}
+                                        onChange={(event) => applyInvoiceFilters(dueDate, minimumValue, event.target.value)}
+                                        placeholder="Ex.: 001"
+                                        className="mt-2 block w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 uppercase placeholder:normal-case focus:border-slate-900 focus:outline-none"
                                     />
                                 </label>
 
