@@ -2684,6 +2684,226 @@
         }
       }
     },
+    "/boleto/bb": {
+      "get": {
+        "tags": ["Cobrança - Boletos"],
+        "summary": "Gerar Boleto Bb Get",
+        "description": "2ª via em PDF de um boleto Banco do Brasil a partir da linha digitável (Requer login).\n\nO título é consultado na API Cobranças v2 do BB (situação atual, valores e\npagador) e o PDF é montado pela própria API. Nenhuma cobrança é registrada.",
+        "operationId": "gerar_boleto_bb_get_boleto_bb_get",
+        "security": [
+          { "OAuth2PasswordBearer": [] },
+          { "PortalOAuth2PasswordBearer": [] }
+        ],
+        "parameters": [
+          {
+            "name": "linha_digitavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "description": "Linha digitável do boleto",
+              "title": "Linha Digitavel"
+            },
+            "description": "Linha digitável do boleto"
+          },
+          {
+            "name": "linhaDigitavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "description": "Linha digitável do boleto (camelCase)",
+              "title": "Linhadigitavel"
+            },
+            "description": "Linha digitável do boleto (camelCase)"
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF da 2ª via.",
+            "content": { "application/pdf": {} }
+          },
+          "400": { "description": "Identificador ou convênio inválido." },
+          "404": { "description": "Boleto não encontrado no Banco do Brasil." },
+          "409": {
+            "description": "Boleto liquidado, baixado, em cartório, em processamento ou com prazo expirado."
+          },
+          "422": {
+            "description": "Dados insuficientes ou inconsistentes para gerar o PDF."
+          },
+          "502": {
+            "description": "Falha de autenticação ou de comunicação com o Banco do Brasil."
+          },
+          "504": {
+            "description": "Tempo esgotado na comunicação com o Banco do Brasil."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Cobrança - Boletos"],
+        "summary": "Gerar Boleto Bb Post",
+        "description": "2ª via em PDF de um boleto Banco do Brasil a partir da linha digitável via POST (Requer login).",
+        "operationId": "gerar_boleto_bb_post_boleto_bb_post",
+        "security": [
+          { "OAuth2PasswordBearer": [] },
+          { "PortalOAuth2PasswordBearer": [] }
+        ],
+        "parameters": [
+          {
+            "name": "linha_digitavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Linha Digitavel"
+            }
+          },
+          {
+            "name": "linhaDigitavel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Linhadigitavel"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  { "$ref": "#/components/schemas/BoletoRequest" },
+                  { "type": "null" }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PDF da 2ª via.",
+            "content": { "application/pdf": {} }
+          },
+          "400": { "description": "Identificador ou convênio inválido." },
+          "404": { "description": "Boleto não encontrado no Banco do Brasil." },
+          "409": {
+            "description": "Boleto liquidado, baixado, em cartório, em processamento ou com prazo expirado."
+          },
+          "422": {
+            "description": "Dados insuficientes ou inconsistentes para gerar o PDF."
+          },
+          "502": {
+            "description": "Falha de autenticação ou de comunicação com o Banco do Brasil."
+          },
+          "504": {
+            "description": "Tempo esgotado na comunicação com o Banco do Brasil."
+          }
+        }
+      }
+    },
+    "/boleto/bb/{nosso_numero}/segunda-via": {
+      "get": {
+        "tags": ["Cobrança - Boletos"],
+        "summary": "Segunda Via Boleto Bb",
+        "description": "2ª via em PDF pelo nosso número (Requer login).\n\nAceita o nosso número de 17 dígitos (convênio + sequencial, como em\nPCPREST.NOSSONUMBCO) ou o numeroTituloCliente de 20 dígitos (\"000\" + 17).\nO convênio é extraído do próprio número.",
+        "operationId": "segunda_via_boleto_bb_boleto_bb__nosso_numero__segunda_via_get",
+        "security": [
+          { "OAuth2PasswordBearer": [] },
+          { "PortalOAuth2PasswordBearer": [] }
+        ],
+        "parameters": [
+          {
+            "name": "nosso_numero",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Nosso Numero" }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Download"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF da 2ª via.",
+            "content": { "application/pdf": {} }
+          },
+          "400": { "description": "Identificador ou convênio inválido." },
+          "404": { "description": "Boleto não encontrado no Banco do Brasil." },
+          "409": {
+            "description": "Boleto liquidado, baixado, em cartório, em processamento ou com prazo expirado."
+          },
+          "422": {
+            "description": "Dados insuficientes ou inconsistentes para gerar o PDF."
+          },
+          "502": {
+            "description": "Falha de autenticação ou de comunicação com o Banco do Brasil."
+          },
+          "504": {
+            "description": "Tempo esgotado na comunicação com o Banco do Brasil."
+          }
+        }
+      }
+    },
+    "/boleto/bb/{nosso_numero}": {
+      "get": {
+        "tags": ["Cobrança - Boletos"],
+        "summary": "Consultar Boleto Bb",
+        "description": "Consulta o título no BB e retorna situação + dados originais da API (somente funcionários).",
+        "operationId": "consultar_boleto_bb_boleto_bb__nosso_numero__get",
+        "security": [{ "OAuth2PasswordBearer": [] }],
+        "parameters": [
+          {
+            "name": "nosso_numero",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Nosso Numero" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/mapa/clientes/cidades": {
       "get": {
         "tags": ["Mapa de clientes"],
@@ -5407,7 +5627,7 @@
       "get": {
         "tags": ["Comissão"],
         "summary": "Relatorio Comissao Lote",
-        "description": "Relatório de todos os RCAs com meta (rca_metas ou metas), dentro do escopo do usuário.\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = pedidos do dia 1 ao último dia do mês\n(no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda efetiva (Regra 1):** itens de PCPEDI com `POSICAO` L, M, F ou B, sem\nbonificação, pedidos não cancelados da filial.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina** (campo `mina_liberada`): `mina_liberada` = faturamento ≥ 100% da meta E clientes ≥\n100% da meta (ambas cadastradas). Bloqueada → `marcas` vazia.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
+        "description": "Relatório de todos os RCAs com meta (rca_metas ou metas), dentro do escopo do usuário.\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = notas faturadas (`PCNFSAID.DTSAIDA`)\ndo dia 1 ao último dia do mês (no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda (Regra 1):** só vendas **faturadas**: notas de saída da filial\n(`PCNFSAID`) não canceladas, com CONDVENDA de venda, e seus itens de venda em\n`PCMOV` (`CODOPER` 'S', sem bonificação), menos **todas** as devoluções do\nvendedor no mês: itens `PCMOV` com `CODOPER` 'ED' não cancelados e `DTMOV` no\nmês, abatidos por cliente/produto, tenham ou não venda associada no mês (ex.:\ndevolução de nota faturada em mês anterior entra no mês da devolução).\n\n**Mês a mês:** cada relatório usa só as vendas e a meta de faturamento do\npróprio mês; o resultado de um mês (ex.: o corrente) não afeta o Mapa da Mina\nde outro.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina**: as metas de marca e seus resultados são retornados sempre.\n`mina_liberada` indica somente se as metas gerais de faturamento e clientes\nforam cumpridas; quando false, o relatório exibe um aviso junto ao mapa.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
         "operationId": "relatorio_comissao_lote_comissao_relatorio_get",
         "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
@@ -5504,7 +5724,7 @@
       "get": {
         "tags": ["Comissão"],
         "summary": "Relatorio Comissao",
-        "description": "Relatório de um vendedor (404 se fora do escopo).\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = pedidos do dia 1 ao último dia do mês\n(no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda efetiva (Regra 1):** itens de PCPEDI com `POSICAO` L, M, F ou B, sem\nbonificação, pedidos não cancelados da filial.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina** (campo `mina_liberada`): `mina_liberada` = faturamento ≥ 100% da meta E clientes ≥\n100% da meta (ambas cadastradas). Bloqueada → `marcas` vazia.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
+        "description": "Relatório de um vendedor (404 se fora do escopo).\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = notas faturadas (`PCNFSAID.DTSAIDA`)\ndo dia 1 ao último dia do mês (no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda (Regra 1):** só vendas **faturadas**: notas de saída da filial\n(`PCNFSAID`) não canceladas, com CONDVENDA de venda, e seus itens de venda em\n`PCMOV` (`CODOPER` 'S', sem bonificação), menos **todas** as devoluções do\nvendedor no mês: itens `PCMOV` com `CODOPER` 'ED' não cancelados e `DTMOV` no\nmês, abatidos por cliente/produto, tenham ou não venda associada no mês (ex.:\ndevolução de nota faturada em mês anterior entra no mês da devolução).\n\n**Mês a mês:** cada relatório usa só as vendas e a meta de faturamento do\npróprio mês; o resultado de um mês (ex.: o corrente) não afeta o Mapa da Mina\nde outro.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina**: as metas de marca e seus resultados são retornados sempre.\n`mina_liberada` indica somente se as metas gerais de faturamento e clientes\nforam cumpridas; quando false, o relatório exibe um aviso junto ao mapa.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
         "operationId": "relatorio_comissao_comissao_relatorio__codusur__get",
         "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
@@ -5573,7 +5793,7 @@
       "get": {
         "tags": ["Comissão"],
         "summary": "Relatorio Comissao Pdf",
-        "description": "Mesmo conteúdo de /relatorio/{codusur}, em PDF.\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = pedidos do dia 1 ao último dia do mês\n(no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda efetiva (Regra 1):** itens de PCPEDI com `POSICAO` L, M, F ou B, sem\nbonificação, pedidos não cancelados da filial.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina** (campo `mina_liberada`): `mina_liberada` = faturamento ≥ 100% da meta E clientes ≥\n100% da meta (ambas cadastradas). Bloqueada → `marcas` vazia.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
+        "description": "Mesmo conteúdo de /relatorio/{codusur}, em PDF.\n\n**Mês:** o relatório é mensal (`ano` + `mes`). Meta de faturamento = soma de\n`PCMETARCA.VLVENDAPREV` do mês; vendas = notas faturadas (`PCNFSAID.DTSAIDA`)\ndo dia 1 ao último dia do mês (no mês corrente, o acumulado até agora). Metas de clientes (`rca_metas`) e de\nmarca (`metas`) são metas mensais e valem igualmente para todo mês. Sem\n`PCMETARCA` no mês, `faturamento.meta` vem `null` (nunca 404).\n\n**Venda (Regra 1):** só vendas **faturadas**: notas de saída da filial\n(`PCNFSAID`) não canceladas, com CONDVENDA de venda, e seus itens de venda em\n`PCMOV` (`CODOPER` 'S', sem bonificação), menos **todas** as devoluções do\nvendedor no mês: itens `PCMOV` com `CODOPER` 'ED' não cancelados e `DTMOV` no\nmês, abatidos por cliente/produto, tenham ou não venda associada no mês (ex.:\ndevolução de nota faturada em mês anterior entra no mês da devolução).\n\n**Mês a mês:** cada relatório usa só as vendas e a meta de faturamento do\npróprio mês; o resultado de um mês (ex.: o corrente) não afeta o Mapa da Mina\nde outro.\n\n**Percentuais:** `CumprimentoMeta.percentual` = realizado / meta × 100, em pontos\npercentuais (103.5 = 103,5%); `null` sem meta. `percentual_comissao` também em\npontos percentuais: (1,5 × proteína + 3 × mix) / (proteína + mix).\n`comissao_final` = faturamento realizado × percentual_comissao / 100.\n\n**Clientes:** geral = clientes distintos com qualquer venda efetiva no mês.\nPor marca = clientes distintos com no mínimo R$ 100,00 somados na marca\ndurante o mês (compras de vários dias acumulam).\n\n**Mapa da Mina**: as metas de marca e seus resultados são retornados sempre.\n`mina_liberada` indica somente se as metas gerais de faturamento e clientes\nforam cumpridas; quando false, o relatório exibe um aviso junto ao mapa.\n\n**Produtos sem estoque** (filial 1) não aparecem em `produtos`, mas suas\nvendas continuam nos totais (faturamento, proteína, mix, comissão).\n\n**Escopo:** admin vê todos; manager, a sua equipe; user, só a si mesmo.",
         "operationId": "relatorio_comissao_pdf_comissao_relatorio__codusur__pdf_get",
         "security": [{ "OAuth2PasswordBearer": [] }],
         "parameters": [
@@ -6810,7 +7030,7 @@
           "mina_liberada": {
             "type": "boolean",
             "title": "Mina Liberada",
-            "description": "Mapa da Mina liberado: true quando faturamento.realizado ≥ faturamento.meta E clientes.realizado ≥ clientes.meta (ambas as metas cadastradas e > 0). Quando false, `marcas` (linhas do Mapa da Mina) vem vazia."
+            "description": "True quando faturamento.realizado ≥ faturamento.meta E clientes.realizado ≥ clientes.meta (ambas as metas cadastradas e > 0). O Mapa da Mina é retornado independentemente deste status."
           },
           "marcas": {
             "items": { "$ref": "#/components/schemas/ComissaoMarcaLinha" },

@@ -157,6 +157,10 @@ export const getBoletoBanrisul = (linhaDigitavel, options = {}) =>
 export const getBoletoSafra = (linhaDigitavel, options = {}) =>
     api.getBlob("/boleto/safra", { linha_digitavel: linhaDigitavel, download: true }, options);
 
+/** GET /boleto/bb — Gera o PDF (2ª via) de um boleto Banco do Brasil pela linha digitável. */
+export const getBoletoBB = (linhaDigitavel, options = {}) =>
+    api.getBlob("/boleto/bb", { linha_digitavel: linhaDigitavel, download: true }, options);
+
 // ── WhatsApp ─────────────────────────────────────────────────────────
 
 const WPP_PREFIX = "/wpp/api/v1";
