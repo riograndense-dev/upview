@@ -8,6 +8,7 @@ import {
     LoaderCircle,
     LogOut,
     MessageCircle,
+    PencilLine,
     Phone,
     ReceiptText,
     RefreshCw,
@@ -22,6 +23,7 @@ import {
 
 import * as apiService from '../api/apiService';
 import { analyzePhone } from '../utils/phone';
+import MessageTemplatesModal from './MessageTemplatesModal';
 
 const MAX_CLIENTES_ENVIO = 100;
 
@@ -135,6 +137,7 @@ export default function BroadcastCobranca() {
     const [reviewConfirmed, setReviewConfirmed] = useState(false);
     const [sendError, setSendError] = useState('');
     const [sendResult, setSendResult] = useState(null);
+    const [templatesOpen, setTemplatesOpen] = useState(false);
 
     const today = dateToIso(new Date());
 
@@ -409,6 +412,7 @@ export default function BroadcastCobranca() {
 
     return (
         <section className="space-y-6">
+            {templatesOpen && <MessageTemplatesModal onClose={() => setTemplatesOpen(false)} />}
             <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
                 <div className="bg-white rounded-3xl border border-slate-200 shadow-[0_20px_60px_-32px_rgba(15,23,42,0.35)] overflow-hidden">
                     <div className="bg-gradient-to-br from-white via-emerald-50/70 to-sky-50 p-6 text-slate-900 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200">
@@ -424,14 +428,23 @@ export default function BroadcastCobranca() {
                             </div>
                             <p className="text-sm text-slate-600 mt-3 max-w-2xl">Filtre a carteira, confira cada prestação e monte o lote que será enviado pelo WhatsApp.</p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => setReloadKey((value) => value + 1)}
-                            disabled={loading}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
-                        >
-                            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Atualizar
-                        </button>
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setTemplatesOpen(true)}
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-sm font-semibold text-emerald-800 shadow-sm hover:bg-emerald-100"
+                            >
+                                <PencilLine size={16} /> Editar mensagens
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setReloadKey((value) => value + 1)}
+                                disabled={loading}
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+                            >
+                                <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Atualizar
+                            </button>
+                        </div>
                     </div>
 
                     <div className="p-6 space-y-5">

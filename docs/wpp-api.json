@@ -5,12 +5,16 @@
     "description": "API para envio de lembretes e avisos financeiros exclusivamente por texto.",
     "version": "1.0.0"
   },
-  "components": { "schemas": {} },
+  "components": {
+    "schemas": {}
+  },
   "paths": {
     "/health": {
       "get": {
         "summary": "Verifica se o processo HTTP está respondendo",
-        "tags": ["system"],
+        "tags": [
+          "system"
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -25,10 +29,23 @@
                     "uptimeSeconds"
                   ],
                   "properties": {
-                    "status": { "type": "string", "enum": ["ok"] },
-                    "service": { "type": "string" },
-                    "timestamp": { "type": "string", "format": "date-time" },
-                    "uptimeSeconds": { "type": "number", "minimum": 0 }
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "uptimeSeconds": {
+                      "type": "number",
+                      "minimum": 0
+                    }
                   }
                 }
               }
@@ -40,12 +57,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -64,7 +94,9 @@
     "/ready": {
       "get": {
         "summary": "Verifica se as dependências necessárias estão disponíveis",
-        "tags": ["system"],
+        "tags": [
+          "system"
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -80,15 +112,31 @@
                     "checks"
                   ],
                   "properties": {
-                    "status": { "type": "string", "enum": ["ready"] },
-                    "service": { "type": "string" },
-                    "timestamp": { "type": "string", "format": "date-time" },
-                    "uptimeSeconds": { "type": "number", "minimum": 0 },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ready"
+                      ]
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "uptimeSeconds": {
+                      "type": "number",
+                      "minimum": 0
+                    },
                     "checks": {
                       "type": "object",
                       "additionalProperties": {
                         "type": "string",
-                        "enum": ["up", "down"]
+                        "enum": [
+                          "up",
+                          "down"
+                        ]
                       }
                     }
                   }
@@ -102,12 +150,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -134,15 +195,31 @@
                     "checks"
                   ],
                   "properties": {
-                    "status": { "type": "string", "enum": ["not_ready"] },
-                    "service": { "type": "string" },
-                    "timestamp": { "type": "string", "format": "date-time" },
-                    "uptimeSeconds": { "type": "number", "minimum": 0 },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "not_ready"
+                      ]
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "uptimeSeconds": {
+                      "type": "number",
+                      "minimum": 0
+                    },
                     "checks": {
                       "type": "object",
                       "additionalProperties": {
                         "type": "string",
-                        "enum": ["up", "down"]
+                        "enum": [
+                          "up",
+                          "down"
+                        ]
                       }
                     }
                   }
@@ -156,7 +233,9 @@
     "/api/v1/session/status": {
       "get": {
         "summary": "Consulta o estado sanitizado da sessão de mensagens",
-        "tags": ["session"],
+        "tags": [
+          "session"
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -178,7 +257,10 @@
                   "properties": {
                     "provider": {
                       "type": "string",
-                      "enum": ["mock", "baileys"]
+                      "enum": [
+                        "mock",
+                        "baileys"
+                      ]
                     },
                     "status": {
                       "type": "string",
@@ -190,19 +272,45 @@
                         "logged_out"
                       ]
                     },
-                    "connectedAt": { "type": "string", "nullable": true },
-                    "qrAvailable": { "type": "boolean" },
-                    "qrExpiresAt": { "type": "string", "nullable": true },
+                    "connectedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "qrAvailable": {
+                      "type": "boolean"
+                    },
+                    "qrExpiresAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "lastErrorCode": {
                       "anyOf": [
-                        { "type": "string" },
-                        { "type": "integer" },
-                        { "type": "object", "nullable": true, "enum": [null] }
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "object",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
                       ]
                     },
-                    "reconnectAttempt": { "type": "integer", "minimum": 0 },
-                    "nextReconnectAt": { "type": "string", "nullable": true },
-                    "sendingEnabled": { "type": "boolean" }
+                    "reconnectAttempt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextReconnectAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sendingEnabled": {
+                      "type": "boolean"
+                    }
                   }
                 }
               }
@@ -214,12 +322,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -238,12 +359,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -262,7 +396,9 @@
     "/api/v1/session/qr": {
       "get": {
         "summary": "Obtém o QR ativo para vinculação da sessão",
-        "tags": ["session"],
+        "tags": [
+          "session"
+        ],
         "description": "A resposta nunca é armazenada em cache.",
         "responses": {
           "200": {
@@ -271,15 +407,28 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["qr", "qrDataUrl", "imageUrl", "expiresAt"],
+                  "required": [
+                    "qr",
+                    "qrDataUrl",
+                    "imageUrl",
+                    "expiresAt"
+                  ],
                   "properties": {
-                    "qr": { "type": "string" },
+                    "qr": {
+                      "type": "string"
+                    },
                     "qrDataUrl": {
                       "type": "string",
                       "pattern": "^data:image/png;base64,"
                     },
-                    "imageUrl": { "type": "string", "format": "uri" },
-                    "expiresAt": { "type": "string", "format": "date-time" }
+                    "imageUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
                   }
                 }
               }
@@ -291,12 +440,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -315,12 +477,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -339,12 +514,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -363,7 +551,9 @@
     "/api/v1/session/qr/image": {
       "get": {
         "summary": "Obtém a imagem PNG do QR ativo",
-        "tags": ["session"],
+        "tags": [
+          "session"
+        ],
         "description": "Retorna image/png sem cache.",
         "responses": {
           "404": {
@@ -372,12 +562,25 @@
               "image/png": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -396,12 +599,25 @@
               "image/png": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -420,12 +636,25 @@
               "image/png": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -444,7 +673,9 @@
     "/api/v1/session/logout": {
       "post": {
         "summary": "Desconecta o WhatsApp atual e apaga as credenciais da sessão",
-        "tags": ["session"],
+        "tags": [
+          "session"
+        ],
         "description": "Desvincula o aparelho no WhatsApp e remove as credenciais locais. Para conectar outro número, chame POST /reconnect e leia o novo QR Code.",
         "responses": {
           "200": {
@@ -467,7 +698,10 @@
                   "properties": {
                     "provider": {
                       "type": "string",
-                      "enum": ["mock", "baileys"]
+                      "enum": [
+                        "mock",
+                        "baileys"
+                      ]
                     },
                     "status": {
                       "type": "string",
@@ -479,19 +713,45 @@
                         "logged_out"
                       ]
                     },
-                    "connectedAt": { "type": "string", "nullable": true },
-                    "qrAvailable": { "type": "boolean" },
-                    "qrExpiresAt": { "type": "string", "nullable": true },
+                    "connectedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "qrAvailable": {
+                      "type": "boolean"
+                    },
+                    "qrExpiresAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "lastErrorCode": {
                       "anyOf": [
-                        { "type": "string" },
-                        { "type": "integer" },
-                        { "type": "object", "nullable": true, "enum": [null] }
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "object",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
                       ]
                     },
-                    "reconnectAttempt": { "type": "integer", "minimum": 0 },
-                    "nextReconnectAt": { "type": "string", "nullable": true },
-                    "sendingEnabled": { "type": "boolean" }
+                    "reconnectAttempt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextReconnectAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sendingEnabled": {
+                      "type": "boolean"
+                    }
                   }
                 }
               }
@@ -503,12 +763,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -527,12 +800,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -551,7 +837,9 @@
     "/api/v1/session/reconnect": {
       "post": {
         "summary": "Solicita a reconexão da sessão de mensagens",
-        "tags": ["session"],
+        "tags": [
+          "session"
+        ],
         "responses": {
           "202": {
             "description": "Default Response",
@@ -573,7 +861,10 @@
                   "properties": {
                     "provider": {
                       "type": "string",
-                      "enum": ["mock", "baileys"]
+                      "enum": [
+                        "mock",
+                        "baileys"
+                      ]
                     },
                     "status": {
                       "type": "string",
@@ -585,19 +876,45 @@
                         "logged_out"
                       ]
                     },
-                    "connectedAt": { "type": "string", "nullable": true },
-                    "qrAvailable": { "type": "boolean" },
-                    "qrExpiresAt": { "type": "string", "nullable": true },
+                    "connectedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "qrAvailable": {
+                      "type": "boolean"
+                    },
+                    "qrExpiresAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "lastErrorCode": {
                       "anyOf": [
-                        { "type": "string" },
-                        { "type": "integer" },
-                        { "type": "object", "nullable": true, "enum": [null] }
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "object",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
                       ]
                     },
-                    "reconnectAttempt": { "type": "integer", "minimum": 0 },
-                    "nextReconnectAt": { "type": "string", "nullable": true },
-                    "sendingEnabled": { "type": "boolean" }
+                    "reconnectAttempt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextReconnectAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sendingEnabled": {
+                      "type": "boolean"
+                    }
                   }
                 }
               }
@@ -609,12 +926,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -633,12 +963,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -657,12 +1000,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -681,7 +1037,9 @@
     "/api/v1/messages/send": {
       "post": {
         "summary": "Envia uma mensagem financeira de texto para cada cliente",
-        "tags": ["messages"],
+        "tags": [
+          "messages"
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -689,7 +1047,9 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["clientes"],
+                "required": [
+                  "clientes"
+                ],
                 "properties": {
                   "clientes": {
                     "type": "array",
@@ -698,7 +1058,11 @@
                     "items": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["nome", "celular", "faturas"],
+                      "required": [
+                        "nome",
+                        "celular",
+                        "faturas"
+                      ],
                       "properties": {
                         "nome": {
                           "type": "string",
@@ -718,7 +1082,10 @@
                           "items": {
                             "type": "object",
                             "additionalProperties": false,
-                            "required": ["dataVencimento", "valor"],
+                            "required": [
+                              "dataVencimento",
+                              "valor"
+                            ],
                             "properties": {
                               "dataVencimento": {
                                 "type": "string",
@@ -757,10 +1124,22 @@
                     "results"
                   ],
                   "properties": {
-                    "referenceDate": { "type": "string", "format": "date" },
-                    "requested": { "type": "integer", "minimum": 0 },
-                    "sent": { "type": "integer", "minimum": 0 },
-                    "failed": { "type": "integer", "minimum": 0 },
+                    "referenceDate": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "requested": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "sent": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "failed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
                     "results": {
                       "type": "array",
                       "items": {
@@ -778,9 +1157,16 @@
                           "errorCode"
                         ],
                         "properties": {
-                          "index": { "type": "integer", "minimum": 0 },
-                          "nome": { "type": "string" },
-                          "celular": { "type": "string" },
+                          "index": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "celular": {
+                            "type": "string"
+                          },
                           "tipoMensagem": {
                             "type": "string",
                             "enum": [
@@ -795,19 +1181,33 @@
                             "type": "array",
                             "items": {
                               "type": "string",
-                              "enum": ["notary", "overdue", "today", "upcoming"]
+                              "enum": [
+                                "notary",
+                                "overdue",
+                                "today",
+                                "upcoming"
+                              ]
                             }
                           },
                           "status": {
                             "type": "string",
-                            "enum": ["sent", "failed"]
+                            "enum": [
+                              "sent",
+                              "failed"
+                            ]
                           },
                           "providerMessageId": {
                             "type": "string",
                             "nullable": true
                           },
-                          "sentAt": { "type": "string", "nullable": true },
-                          "errorCode": { "type": "string", "nullable": true }
+                          "sentAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "errorCode": {
+                            "type": "string",
+                            "nullable": true
+                          }
                         }
                       }
                     }
@@ -831,10 +1231,22 @@
                     "results"
                   ],
                   "properties": {
-                    "referenceDate": { "type": "string", "format": "date" },
-                    "requested": { "type": "integer", "minimum": 0 },
-                    "sent": { "type": "integer", "minimum": 0 },
-                    "failed": { "type": "integer", "minimum": 0 },
+                    "referenceDate": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "requested": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "sent": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "failed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
                     "results": {
                       "type": "array",
                       "items": {
@@ -852,9 +1264,16 @@
                           "errorCode"
                         ],
                         "properties": {
-                          "index": { "type": "integer", "minimum": 0 },
-                          "nome": { "type": "string" },
-                          "celular": { "type": "string" },
+                          "index": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "celular": {
+                            "type": "string"
+                          },
                           "tipoMensagem": {
                             "type": "string",
                             "enum": [
@@ -869,19 +1288,33 @@
                             "type": "array",
                             "items": {
                               "type": "string",
-                              "enum": ["notary", "overdue", "today", "upcoming"]
+                              "enum": [
+                                "notary",
+                                "overdue",
+                                "today",
+                                "upcoming"
+                              ]
                             }
                           },
                           "status": {
                             "type": "string",
-                            "enum": ["sent", "failed"]
+                            "enum": [
+                              "sent",
+                              "failed"
+                            ]
                           },
                           "providerMessageId": {
                             "type": "string",
                             "nullable": true
                           },
-                          "sentAt": { "type": "string", "nullable": true },
-                          "errorCode": { "type": "string", "nullable": true }
+                          "sentAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "errorCode": {
+                            "type": "string",
+                            "nullable": true
+                          }
                         }
                       }
                     }
@@ -896,12 +1329,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -920,12 +1366,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -944,12 +1403,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -968,12 +1440,25 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -992,12 +1477,2319 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["statusCode", "code", "message", "requestId"],
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
                   "properties": {
-                    "statusCode": { "type": "integer" },
-                    "code": { "type": "string" },
-                    "message": { "type": "string" },
-                    "requestId": { "type": "string" },
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/messages/templates": {
+      "get": {
+        "summary": "Retorna os textos atuais das mensagens de cobrança",
+        "tags": [
+          "messages"
+        ],
+        "description": "Placeholders disponíveis em qualquer texto: {nome}, {empresa}, {diasCartorio}. Formatação WhatsApp: *negrito*, _itálico_.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "empresa",
+                    "saudacao",
+                    "secoes",
+                    "encerramentoPendente",
+                    "encerramentoLembrete",
+                    "agradecimento"
+                  ],
+                  "properties": {
+                    "empresa": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "\\S"
+                    },
+                    "saudacao": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S",
+                      "description": "Use {nome} para o nome do cliente e {empresa} para a empresa"
+                    },
+                    "secoes": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "notary",
+                        "overdue",
+                        "today",
+                        "upcoming"
+                      ],
+                      "properties": {
+                        "notary": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "overdue": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "today": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "upcoming": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "encerramentoPendente": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    },
+                    "encerramentoLembrete": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    },
+                    "agradecimento": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Altera os textos das mensagens de cobrança (atualização parcial)",
+        "tags": [
+          "messages"
+        ],
+        "description": "Placeholders disponíveis em qualquer texto: {nome}, {empresa}, {diasCartorio}. Formatação WhatsApp: *negrito*, _itálico_. Envie apenas os campos que deseja alterar.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "empresa": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160,
+                    "pattern": "\\S"
+                  },
+                  "saudacao": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S",
+                    "description": "Use {nome} para o nome do cliente e {empresa} para a empresa"
+                  },
+                  "secoes": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "properties": {
+                      "notary": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "minProperties": 1,
+                        "properties": {
+                          "titulo": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S"
+                          },
+                          "introducao": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S"
+                          },
+                          "rotuloTotal": {
+                            "description": "null = não exibe o total",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "nullable": true
+                          },
+                          "rodape": {
+                            "description": "null = sem rodapé",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "nullable": true
+                          }
+                        }
+                      },
+                      "overdue": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "minProperties": 1,
+                        "properties": {
+                          "titulo": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S"
+                          },
+                          "introducao": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S"
+                          },
+                          "rotuloTotal": {
+                            "description": "null = não exibe o total",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "nullable": true
+                          },
+                          "rodape": {
+                            "description": "null = sem rodapé",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "nullable": true
+                          }
+                        }
+                      },
+                      "today": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "minProperties": 1,
+                        "properties": {
+                          "titulo": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S"
+                          },
+                          "introducao": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S"
+                          },
+                          "rotuloTotal": {
+                            "description": "null = não exibe o total",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "nullable": true
+                          },
+                          "rodape": {
+                            "description": "null = sem rodapé",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "nullable": true
+                          }
+                        }
+                      },
+                      "upcoming": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "minProperties": 1,
+                        "properties": {
+                          "titulo": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S"
+                          },
+                          "introducao": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S"
+                          },
+                          "rotuloTotal": {
+                            "description": "null = não exibe o total",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "nullable": true
+                          },
+                          "rodape": {
+                            "description": "null = sem rodapé",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "pattern": "\\S",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "encerramentoPendente": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  },
+                  "encerramentoLembrete": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  },
+                  "agradecimento": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "empresa",
+                    "saudacao",
+                    "secoes",
+                    "encerramentoPendente",
+                    "encerramentoLembrete",
+                    "agradecimento"
+                  ],
+                  "properties": {
+                    "empresa": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "\\S"
+                    },
+                    "saudacao": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S",
+                      "description": "Use {nome} para o nome do cliente e {empresa} para a empresa"
+                    },
+                    "secoes": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "notary",
+                        "overdue",
+                        "today",
+                        "upcoming"
+                      ],
+                      "properties": {
+                        "notary": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "overdue": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "today": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "upcoming": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "encerramentoPendente": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    },
+                    "encerramentoLembrete": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    },
+                    "agradecimento": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Restaura os textos padrão das mensagens de cobrança",
+        "tags": [
+          "messages"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "empresa",
+                    "saudacao",
+                    "secoes",
+                    "encerramentoPendente",
+                    "encerramentoLembrete",
+                    "agradecimento"
+                  ],
+                  "properties": {
+                    "empresa": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160,
+                      "pattern": "\\S"
+                    },
+                    "saudacao": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S",
+                      "description": "Use {nome} para o nome do cliente e {empresa} para a empresa"
+                    },
+                    "secoes": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "notary",
+                        "overdue",
+                        "today",
+                        "upcoming"
+                      ],
+                      "properties": {
+                        "notary": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "overdue": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "today": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        },
+                        "upcoming": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titulo",
+                            "introducao",
+                            "rotuloTotal",
+                            "rodape"
+                          ],
+                          "properties": {
+                            "titulo": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "introducao": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S"
+                            },
+                            "rotuloTotal": {
+                              "description": "null = não exibe o total",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            },
+                            "rodape": {
+                              "description": "null = sem rodapé",
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000,
+                              "pattern": "\\S",
+                              "nullable": true
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "encerramentoPendente": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    },
+                    "encerramentoLembrete": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    },
+                    "agradecimento": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000,
+                      "pattern": "\\S"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comarca/session/status": {
+      "get": {
+        "summary": "Consulta o estado sanitizado da sessão de mensagens",
+        "tags": [
+          "comarca"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "provider",
+                    "status",
+                    "connectedAt",
+                    "qrAvailable",
+                    "qrExpiresAt",
+                    "lastErrorCode",
+                    "reconnectAttempt",
+                    "nextReconnectAt",
+                    "sendingEnabled"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "mock",
+                        "baileys"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "disconnected",
+                        "connecting",
+                        "awaiting_qr",
+                        "connected",
+                        "logged_out"
+                      ]
+                    },
+                    "connectedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "qrAvailable": {
+                      "type": "boolean"
+                    },
+                    "qrExpiresAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "lastErrorCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "object",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
+                      ]
+                    },
+                    "reconnectAttempt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextReconnectAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sendingEnabled": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comarca/session/qr": {
+      "get": {
+        "summary": "Obtém o QR ativo para vinculação da sessão",
+        "tags": [
+          "comarca"
+        ],
+        "description": "A resposta nunca é armazenada em cache.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "qr",
+                    "qrDataUrl",
+                    "imageUrl",
+                    "expiresAt"
+                  ],
+                  "properties": {
+                    "qr": {
+                      "type": "string"
+                    },
+                    "qrDataUrl": {
+                      "type": "string",
+                      "pattern": "^data:image/png;base64,"
+                    },
+                    "imageUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comarca/session/qr/image": {
+      "get": {
+        "summary": "Obtém a imagem PNG do QR ativo",
+        "tags": [
+          "comarca"
+        ],
+        "description": "Retorna image/png sem cache.",
+        "responses": {
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comarca/session/logout": {
+      "post": {
+        "summary": "Desconecta o WhatsApp atual e apaga as credenciais da sessão",
+        "tags": [
+          "comarca"
+        ],
+        "description": "Desvincula o aparelho no WhatsApp e remove as credenciais locais. Para conectar outro número, chame POST /reconnect e leia o novo QR Code.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "provider",
+                    "status",
+                    "connectedAt",
+                    "qrAvailable",
+                    "qrExpiresAt",
+                    "lastErrorCode",
+                    "reconnectAttempt",
+                    "nextReconnectAt",
+                    "sendingEnabled"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "mock",
+                        "baileys"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "disconnected",
+                        "connecting",
+                        "awaiting_qr",
+                        "connected",
+                        "logged_out"
+                      ]
+                    },
+                    "connectedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "qrAvailable": {
+                      "type": "boolean"
+                    },
+                    "qrExpiresAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "lastErrorCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "object",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
+                      ]
+                    },
+                    "reconnectAttempt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextReconnectAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sendingEnabled": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comarca/session/reconnect": {
+      "post": {
+        "summary": "Solicita a reconexão da sessão de mensagens",
+        "tags": [
+          "comarca"
+        ],
+        "responses": {
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "provider",
+                    "status",
+                    "connectedAt",
+                    "qrAvailable",
+                    "qrExpiresAt",
+                    "lastErrorCode",
+                    "reconnectAttempt",
+                    "nextReconnectAt",
+                    "sendingEnabled"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "enum": [
+                        "mock",
+                        "baileys"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "disconnected",
+                        "connecting",
+                        "awaiting_qr",
+                        "connected",
+                        "logged_out"
+                      ]
+                    },
+                    "connectedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "qrAvailable": {
+                      "type": "boolean"
+                    },
+                    "qrExpiresAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "lastErrorCode": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "object",
+                          "nullable": true,
+                          "enum": [
+                            null
+                          ]
+                        }
+                      ]
+                    },
+                    "reconnectAttempt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "nextReconnectAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sendingEnabled": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comarca/reports/send": {
+      "post": {
+        "summary": "Envia relatórios em PDF, cada um ao seu destinatário, pelo WhatsApp da COMARCA",
+        "tags": [
+          "comarca"
+        ],
+        "description": "Cada item traz o celular do destinatário e o PDF em base64 (ou data URL). O lote inteiro é validado antes do primeiro envio. O remetente é o número vinculado em /api/v1/comarca/session, que deve ser diferente do número do serviço financeiro.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "relatorios"
+                ],
+                "properties": {
+                  "relatorios": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "celular",
+                        "pdfBase64"
+                      ],
+                      "properties": {
+                        "celular": {
+                          "type": "string",
+                          "minLength": 10,
+                          "maxLength": 30
+                        },
+                        "nomeArquivo": {
+                          "type": "string",
+                          "minLength": 5,
+                          "maxLength": 120,
+                          "pattern": "^[^\\\\/:*?\"<>|\\u0000-\\u001f]+\\.[pP][dD][fF]$"
+                        },
+                        "legenda": {
+                          "type": "string",
+                          "maxLength": 1024
+                        },
+                        "pdfBase64": {
+                          "type": "string",
+                          "minLength": 8,
+                          "maxLength": 73400386
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "requested",
+                    "sent",
+                    "failed",
+                    "results"
+                  ],
+                  "properties": {
+                    "requested": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "sent": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "failed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "index",
+                          "celular",
+                          "nomeArquivo",
+                          "tamanhoBytes",
+                          "status",
+                          "providerMessageId",
+                          "sentAt",
+                          "errorCode"
+                        ],
+                        "properties": {
+                          "index": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "celular": {
+                            "type": "string"
+                          },
+                          "nomeArquivo": {
+                            "type": "string"
+                          },
+                          "tamanhoBytes": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "sent",
+                              "failed"
+                            ]
+                          },
+                          "providerMessageId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "sentAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "errorCode": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "requested",
+                    "sent",
+                    "failed",
+                    "results"
+                  ],
+                  "properties": {
+                    "requested": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "sent": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "failed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "index",
+                          "celular",
+                          "nomeArquivo",
+                          "tamanhoBytes",
+                          "status",
+                          "providerMessageId",
+                          "sentAt",
+                          "errorCode"
+                        ],
+                        "properties": {
+                          "index": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "celular": {
+                            "type": "string"
+                          },
+                          "nomeArquivo": {
+                            "type": "string"
+                          },
+                          "tamanhoBytes": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "sent",
+                              "failed"
+                            ]
+                          },
+                          "providerMessageId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "sentAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "errorCode": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
                     "details": {
                       "type": "array",
                       "items": {
@@ -1015,11 +3807,21 @@
     }
   },
   "tags": [
-    { "name": "system", "description": "Estado operacional do serviço" },
-    { "name": "session", "description": "Sessão do provedor de mensagens" },
+    {
+      "name": "system",
+      "description": "Estado operacional do serviço"
+    },
+    {
+      "name": "session",
+      "description": "Sessão do provedor de mensagens"
+    },
     {
       "name": "messages",
       "description": "Envio de mensagens financeiras de texto"
+    },
+    {
+      "name": "comarca",
+      "description": "Serviço COMARCA: sessão própria e envio de relatórios em PDF"
     }
   ]
 }

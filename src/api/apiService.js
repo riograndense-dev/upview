@@ -185,6 +185,18 @@ export const logoutWhatsApp = (options = {}) =>
 export const sendWhatsAppBilling = (clientes, options = {}) =>
     api.postData(`${WPP_PREFIX}/messages/send`, { clientes }, withWhatsAppAuth(options));
 
+/** GET /wpp/api/v1/messages/templates — Textos atuais das mensagens de cobrança. */
+export const getWhatsAppTemplates = (options = {}) =>
+    api.getData(`${WPP_PREFIX}/messages/templates`, undefined, withWhatsAppAuth(options));
+
+/** PATCH /wpp/api/v1/messages/templates — Altera parcialmente os textos das mensagens. */
+export const updateWhatsAppTemplates = (changes, options = {}) =>
+    api.patchData(`${WPP_PREFIX}/messages/templates`, changes, withWhatsAppAuth(options));
+
+/** DELETE /wpp/api/v1/messages/templates — Restaura os textos padrão das mensagens. */
+export const resetWhatsAppTemplates = (options = {}) =>
+    api.deleteData(`${WPP_PREFIX}/messages/templates`, withWhatsAppAuth(options));
+
 // ── Vendedores & Relatórios ─────────────────────────────────────────────
 
 /** GET /user/ — Lista de vendedores (usuários Winthor) */
